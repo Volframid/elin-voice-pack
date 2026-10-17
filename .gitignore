@@ -1,0 +1,6 @@
+LOCAL_UPDATES.md
+data/
+module.config.json
+logs/
+*.log
+*.tmp

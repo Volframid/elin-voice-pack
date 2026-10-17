@@ -1,0 +1,19 @@
+{
+  "name": "elin-voice-pack",
+  "author": "CEM",
+  "version": "0.4.4",
+  "description": "Original Japanese Elin composite voice pack with backed-up, verified mapping installation.",
+  "keywords": [
+    "network"
+  ],
+  "disableAutoUpdate": false,
+  "options": {
+    "cliName": "Elin Voice Pack",
+    "guiName": "Elin Voice Pack",
+    "reloadable": false
+  },
+  "servers": [
+    "https://raw.githubusercontent.com/Volframid/elin-voice-pack/main/"
+  ],
+  "supportUrl": "https://github.com/Volframid/elin-voice-pack/issues"
+}
