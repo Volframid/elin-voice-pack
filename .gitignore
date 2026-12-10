@@ -4,3 +4,4 @@ module.config.json
 logs/
 *.log
 *.tmp
+work/

@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.gpk binary
+*.ogg binary
+*.png binary
 *.cmd -text

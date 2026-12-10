@@ -1,42 +1,58 @@
 # Elin Voice Pack
 
-Japanese **JP Elin Voice 18** for Elin characters in TERA Toolbox. Integration maintained by **CEM**; the supplied voice pack is credited to **Vaewy**. CEM maintains the integration, not the recordings.
+Choose an Elin character voice from an in-game panel. Selection is saved locally and applied at the next safe game launch. Integration maintained by **CEM**.
 
-## Install
+## Available voices
 
-1. Download the [latest release](https://github.com/Volframid/elin-voice-pack/releases/latest), extract `elin-voice-pack` into Toolbox's `mods` folder, and keep only one copy.
-2. Start Toolbox before launching TERA. Toolbox supplies the game path automatically; no manual path selection or setup command is needed.
-3. Launch TERA. A compatible fresh client is installed during Toolbox’s startup installation stage, before the game is resumed.
+| Choice | Behavior |
+| --- | --- |
+| Voice 05 - Original | Restores the game's original Elin voice routes. |
+| Voice 06 | Uses the supplied Voice 06 recordings. |
+| Voice 10 | Default selection. Uses the supplied Voice 10 recordings. |
+| Voice 16 | Uses the supplied Voice 16 recordings. |
+| Voice 18 | Uses the supplied Voice 18 recordings. |
+| Voice 19 | Uses the supplied Voice 19 recordings. |
+| Voice 22 | Uses the supplied Voice 22 recordings. |
 
-Remembered compatible clients are also installed automatically at Toolbox startup while TERA is closed. No in-game command is needed. An existing verified installation can be recognized while TERA runs; a new installation requires either a fully closed game or Toolbox’s verified fresh-client stage. An already running/attached game is never newly patched; setup is deferred to a safe startup. Restoration requires TERA to be closed. Unsupported client mappings stop installation without replacing them.
+Numbers match the supplied **Elin Character Creation GPKs** archive. Voice 18 here is a different source from the previous **JP Elin Voice 18** mod. The previous Japanese mod is no longer a selectable option.
 
-On Elin login, the module selects voice group 04 locally. Your saved server-side selection and other appearance fields remain unchanged. Other races are not switched. Other characters sharing the replaced voice resources can sound different on your client; other players do not hear your replacement audio.
+## Use
 
-## Status and restore
+1. Keep one copy of the module in Toolbox's mods folder. When updating from the old version, close TERA and restart Toolbox before launching TERA.
+2. Start Toolbox before TERA. The compatible client path is detected automatically; no path configuration or separate asset download is required.
+3. Enter `/8 voice` to open the modern voice library window. Use **Preview** to hear a short sample without changing your selection. Click a voice card to save your choice.
+4. Close and relaunch TERA to apply a changed selection. Starting Toolbox before the game also permits installation while TERA is fully closed.
 
-```cmd
-voice-pack.cmd status
-voice-pack.cmd restore
-```
+The panel shows **Active** and **Selected** separately. Selecting a voice while playing changes only the local preference. Loaded sounds stay unchanged until a safe startup; an already running or attached client is never newly patched.
 
-Close TERA before restoring. The helper uses Toolbox's bundled runtime; no separate Node installation is needed. Close the game first and then Toolbox for automatic restoration on unload. Closing Toolbox while TERA runs defers restoration; use the helper after closing the game.
+The dark custom frame matches Toolbox's companion windows. **Playing now** shows the current voice; **Next launch** shows your saved selection. A restart badge appears when they differ. All seven previews are included locally; no extra download or player is needed. Preview playback does not change the voice used by your current game session.
 
-Keep the module's private `data` folder until restoration is complete. Restore active installations before removing the module. Each detected game folder keeps separate private installation state and backups.
+![Voice library with local audio previews](docs/voice-library.png)
 
-## Compatibility and behavior
+`/8 voice status` reports the active voice and any pending change. `/8 elinvoice` opens the same panel. Advanced selection syntax: `/8 voice select voice-10`. If the desktop interface is unavailable, the native in-game menu opens automatically; `/8 voice game` also opens that menu directly.
 
-- The JP18 audio and original mapping method were verified in game on the reviewed GF 100.2 / protocol 376012 client. Other client builds are not universally supported; all 44 voice routes must match.
-- Copies the original, unmodified composite voice container and redirects only its 44 reviewed records, with verified private backups. Original voice packages, `PkgMapper.dat` and `ObjectRedirectorMapper.dat` are untouched.
-- Selective restoration preserves unrelated mappings and merges records into their existing package groups. Duplicate package-group names are refused; unrelated duplicate targets are preserved.
-- No appearance, skill or movement packets are sent to the server. The local Elin voice-selection byte is the only login appearance change.
-- The current code includes the corrected shared-mapper restoration. Offline checks cover lifecycle, mapping structure, failure recovery and login serialization; these are not a claim of live playback verification on every server.
+## Installation and restoration
 
-The integration uses the composite mapping format documented by [Tera Mod Manager](https://github.com/VenoMKO/TMM).
+The module verifies all 44 reviewed Elin combat, movement and social cue routes before installing a custom composite container. Only the selected container is installed in the client. All six custom choices are included with the module; Original uses native game resources.
 
-## Updates and private files
+Custom choices preserve the validated native cue structure and replace every reachable recording slot. The original variation-slot layout is retained, so a source pack with extra alternate takes may not use every alternate recording. Audio remains in its original Ogg format.
 
-Automatic updates use this repository's `main` branch. Your game path, installation state, backups and diagnostics stay under `data/` and are not distributed. Diagnostic files contain no character/account names. Keep `data/` when updating.
+Original package files, PkgMapper.dat and ObjectRedirector.dat are not replaced. Changes to CompositePackageMapper.dat are backed up and restored selectively so unrelated compatible mods can remain installed. Unknown or conflicting mappings, altered assets and foreign container names stop installation with an English diagnostic.
 
-The release contains the module and its JP18 voice asset. For source downloads, rename GitHub's extracted branch folder to `elin-voice-pack` before placing it in `mods`.
+Updating an existing JP18 installation automatically restores its old routes and removes its verified JP18 container from the game before installing your selected voice (Voice 10 by default). Close TERA and restart Toolbox to complete this migration. Keep the existing module's `data` folder when updating: it contains the verified restoration backup and installation record. Files belonging to other mods are preserved.
 
-Automatic fresh-client installation is covered by the actual Toolbox loader and PowerShell checks with simulated process inventories. Its first fresh live-client installation has not yet been independently confirmed.
+On a verified Elin login, the incoming client appearance is locally set to voice slot 04. Your saved server selection and other appearance fields remain unchanged. Other races are not switched. Characters sharing the same voice resources can sound different on your client. Other players do not hear the replacement audio.
+
+When Toolbox unloads the module with TERA closed, its active custom routes are restored. If TERA is still running, restoration is deferred. For maintenance, close TERA and Toolbox, then run `voice-pack.cmd status` or `voice-pack.cmd restore`. Keep the module's private data folder until restoration is complete; it holds verified backups and transaction metadata.
+
+The native cue templates are derived from Vaewy's previously tested **JP Elin Voice 18** package. All reachable recording slots are replaced by the selected voice; the old Japanese voice is not offered in the panel. Its original asset and route specification also support verified migration/restoration of existing installations. New recordings come from the supplied character-voice GPK archive; CEM maintains integration and does not claim authorship of the recordings.
+
+## Compatibility and validation
+
+Installation requires the reviewed client route layout. Unknown builds are rejected instead of overwriting mismatched resources. This is a client-side resource change, not an appearance, skill or movement request to the server.
+
+Validation covers native graph preservation, byte-identical no-op and inverse audio reconstruction, all nine platform bulk descriptors per wave, package targets, numbered object names, source audio hashes, Ogg checksums, profile switching, interrupted restore recovery and local-only login serialization. Structurally incomplete sound payloads are rejected before installation. These checks do not establish live playback compatibility on every client; verify combat, movement and social sounds in the game after the first install.
+
+## Privacy
+
+Selection, detected client paths, installation ledgers, backups and diagnostics remain local in data. LOCAL_UPDATES.md, private configuration, logs and working files are excluded from update manifests and public packages. No account credentials are needed.

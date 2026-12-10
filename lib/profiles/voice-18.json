@@ -1,0 +1,718 @@
+{
+  "version": 1,
+  "method": "TMM composite mapping",
+  "profile": "voice-18",
+  "label": "Voice 18",
+  "source": "assets/profiles/voice-18.gpk",
+  "sourceBytes": 1974568,
+  "sourceSha256": "16b99cbca4d521e659bde8ee3a62b1021a274372581380690be8d44bc4f56356",
+  "container": "CEM_ElinVoice18",
+  "routes": [
+    {
+      "original": {
+        "filename": "5036f887_83",
+        "target": "5036f887_1b9f2e70_205e9.Social_VoiceCUE.Popori_F_PointingCue_dup",
+        "name": "5036f887_1b9f2e70_205e9",
+        "offset": 87798039,
+        "size": 7942
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_1b9f2e70_205e9.Social_VoiceCUE.Popori_F_PointingCue_dup",
+        "name": "5036f887_1b9f2e70_205e9",
+        "offset": 0,
+        "size": 20238
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_84",
+        "target": "5036f887_2b679797_20643.Female_VoiceCue.Death01CUE_dup",
+        "name": "5036f887_2b679797_20643",
+        "offset": 81981307,
+        "size": 28547
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_2b679797_20643.Female_VoiceCue.Death01CUE_dup",
+        "name": "5036f887_2b679797_20643",
+        "offset": 20238,
+        "size": 49067
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_84",
+        "target": "5036f887_2e08f18b_20635.Female_VoiceCue.ShotSCue_dup",
+        "name": "5036f887_2e08f18b_20635",
+        "offset": 101837462,
+        "size": 21257
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_2e08f18b_20635.Female_VoiceCue.ShotSCue_dup",
+        "name": "5036f887_2e08f18b_20635",
+        "offset": 69305,
+        "size": 42925
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_86",
+        "target": "5036f887_4c211c21_2064b.Female_VoiceCue.AttackLCue_dup",
+        "name": "5036f887_4c211c21_2064b",
+        "offset": 95899533,
+        "size": 34050
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_4c211c21_2064b.Female_VoiceCue.AttackLCue_dup",
+        "name": "5036f887_4c211c21_2064b",
+        "offset": 112230,
+        "size": 90392
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_86",
+        "target": "5036f887_4d0e0bf3_2063b.Female_VoiceCue.PreAttackSCue_dup",
+        "name": "5036f887_4d0e0bf3_2063b",
+        "offset": 103187645,
+        "size": 20125
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_4d0e0bf3_2063b.Female_VoiceCue.PreAttackSCue_dup",
+        "name": "5036f887_4d0e0bf3_2063b",
+        "offset": 202622,
+        "size": 61780
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_87",
+        "target": "5036f887_5cf8c555_205eb.Social_VoiceCUE.Popori_F_FundCue_dup",
+        "name": "5036f887_5cf8c555_205eb",
+        "offset": 85390410,
+        "size": 14605
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_5cf8c555_205eb.Social_VoiceCUE.Popori_F_FundCue_dup",
+        "name": "5036f887_5cf8c555_205eb",
+        "offset": 264402,
+        "size": 20801
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_88",
+        "target": "5036f887_6e413f93_20644.Female_VoiceCue.Death00CUE_dup",
+        "name": "5036f887_6e413f93_20644",
+        "offset": 87336974,
+        "size": 19785
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_6e413f93_20644.Female_VoiceCue.Death00CUE_dup",
+        "name": "5036f887_6e413f93_20644",
+        "offset": 285203,
+        "size": 36641
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_88",
+        "target": "5036f887_6f7befa3_20631.Female_VoiceCue.SwimmingCue_dup",
+        "name": "5036f887_6f7befa3_20631",
+        "offset": 94637103,
+        "size": 18130
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_6f7befa3_20631.Female_VoiceCue.SwimmingCue_dup",
+        "name": "5036f887_6f7befa3_20631",
+        "offset": 321844,
+        "size": 39185
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_88",
+        "target": "5036f887_6f451f64_20649.Female_VoiceCue.BigDamageCUE_dup",
+        "name": "5036f887_6f451f64_20649",
+        "offset": 93422081,
+        "size": 20871
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_6f451f64_20649.Female_VoiceCue.BigDamageCUE_dup",
+        "name": "5036f887_6f451f64_20649",
+        "offset": 361029,
+        "size": 47366
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_90",
+        "target": "5036f887_8b7be8e5_20642.Female_VoiceCue.Death02CUE_dup",
+        "name": "5036f887_8b7be8e5_20642",
+        "offset": 77253002,
+        "size": 18822
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_8b7be8e5_20642.Female_VoiceCue.Death02CUE_dup",
+        "name": "5036f887_8b7be8e5_20642",
+        "offset": 408395,
+        "size": 51286
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_90",
+        "target": "5036f887_8e621743_205f0.Social_VoiceCUE.Popori_F_AngryCue_dup",
+        "name": "5036f887_8e621743_205f0",
+        "offset": 95001353,
+        "size": 18491
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_8e621743_205f0.Social_VoiceCUE.Popori_F_AngryCue_dup",
+        "name": "5036f887_8e621743_205f0",
+        "offset": 459681,
+        "size": 44805
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_90",
+        "target": "5036f887_8ff95ca6_20646.Female_VoiceCue.ClimbStart01Cue_dup",
+        "name": "5036f887_8ff95ca6_20646",
+        "offset": 111255450,
+        "size": 9403
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_8ff95ca6_20646.Female_VoiceCue.ClimbStart01Cue_dup",
+        "name": "5036f887_8ff95ca6_20646",
+        "offset": 504486,
+        "size": 27711
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_91",
+        "target": "5036f887_9f9fb783_20640.Female_VoiceCue.JumpCue_dup",
+        "name": "5036f887_9f9fb783_20640",
+        "offset": 126971866,
+        "size": 6851
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_9f9fb783_20640.Female_VoiceCue.JumpCue_dup",
+        "name": "5036f887_9f9fb783_20640",
+        "offset": 532197,
+        "size": 15633
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_84",
+        "target": "5036f887_29d6e5cf_205ea.Social_VoiceCUE.Popori_F_GreetCue_dup",
+        "name": "5036f887_29d6e5cf_205ea",
+        "offset": 69378877,
+        "size": 13604
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_29d6e5cf_205ea.Social_VoiceCUE.Popori_F_GreetCue_dup",
+        "name": "5036f887_29d6e5cf_205ea",
+        "offset": 547830,
+        "size": 29395
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_84",
+        "target": "5036f887_29e0c67a_205e6.Social_VoiceCUE.Popori_F_ShyCue_dup",
+        "name": "5036f887_29e0c67a_205e6",
+        "offset": 69476286,
+        "size": 34700
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_29e0c67a_205e6.Social_VoiceCUE.Popori_F_ShyCue_dup",
+        "name": "5036f887_29e0c67a_205e6",
+        "offset": 577225,
+        "size": 37621
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_85",
+        "target": "5036f887_37c2a217_205e3.Social_VoiceCUE.Popori_F_TauntCue_dup",
+        "name": "5036f887_37c2a217_205e3",
+        "offset": 40324979,
+        "size": 36616
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_37c2a217_205e3.Social_VoiceCUE.Popori_F_TauntCue_dup",
+        "name": "5036f887_37c2a217_205e3",
+        "offset": 614846,
+        "size": 37677
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_86",
+        "target": "5036f887_50b5e5f_205ed.Social_VoiceCUE.Popori_F_BowCue_dup",
+        "name": "5036f887_50b5e5f_205ed",
+        "offset": 131954192,
+        "size": 12519
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_50b5e5f_205ed.Social_VoiceCUE.Popori_F_BowCue_dup",
+        "name": "5036f887_50b5e5f_205ed",
+        "offset": 652523,
+        "size": 17013
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_90",
+        "target": "5036f887_86e3beac_20638.Female_VoiceCue.Run01Cue_dup",
+        "name": "5036f887_86e3beac_20638",
+        "offset": 29591637,
+        "size": 8890
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_86e3beac_20638.Female_VoiceCue.Run01Cue_dup",
+        "name": "5036f887_86e3beac_20638",
+        "offset": 669536,
+        "size": 21469
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_90",
+        "target": "5036f887_90f0ea4d_205e5.Social_VoiceCUE.Popori_F_SmileCue_dup",
+        "name": "5036f887_90f0ea4d_205e5",
+        "offset": 116424270,
+        "size": 46586
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_90f0ea4d_205e5.Social_VoiceCUE.Popori_F_SmileCue_dup",
+        "name": "5036f887_90f0ea4d_205e5",
+        "offset": 691005,
+        "size": 104768
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_90",
+        "target": "5036f887_92cba0a1_2063d.Female_VoiceCue.PreAttackLCue_dup",
+        "name": "5036f887_92cba0a1_2063d",
+        "offset": 126116460,
+        "size": 48658
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_92cba0a1_2063d.Female_VoiceCue.PreAttackLCue_dup",
+        "name": "5036f887_92cba0a1_2063d",
+        "offset": 795773,
+        "size": 82908
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_83",
+        "target": "5036f887_183d8eb_205e1.Social_VoiceCUE.Popori_F_WorryCue_dup",
+        "name": "5036f887_183d8eb_205e1",
+        "offset": 60536042,
+        "size": 20876
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_183d8eb_205e1.Social_VoiceCUE.Popori_F_WorryCue_dup",
+        "name": "5036f887_183d8eb_205e1",
+        "offset": 878681,
+        "size": 54836
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_90",
+        "target": "5036f887_907b425_2064a.Female_VoiceCue.AttackMCue_dup",
+        "name": "5036f887_907b425_2064a",
+        "offset": 113450853,
+        "size": 16751
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_907b425_2064a.Female_VoiceCue.AttackMCue_dup",
+        "name": "5036f887_907b425_2064a",
+        "offset": 933517,
+        "size": 44024
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_90",
+        "target": "5036f887_907d7932_205e8.Social_VoiceCUE.Popori_F_ProposeCue_dup",
+        "name": "5036f887_907d7932_205e8",
+        "offset": 113487028,
+        "size": 34613
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_907d7932_205e8.Social_VoiceCUE.Popori_F_ProposeCue_dup",
+        "name": "5036f887_907d7932_205e8",
+        "offset": 977541,
+        "size": 68268
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_84",
+        "target": "5036f887_2552d148_205ec.Social_VoiceCUE.Popori_F_DanceCue_dup",
+        "name": "5036f887_2552d148_205ec",
+        "offset": 26453501,
+        "size": 59245
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_2552d148_205ec.Social_VoiceCUE.Popori_F_DanceCue_dup",
+        "name": "5036f887_2552d148_205ec",
+        "offset": 1045809,
+        "size": 62492
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_84",
+        "target": "5036f887_2696aa9d_205ee.Social_VoiceCUE.Popori_F_BegCue_dup",
+        "name": "5036f887_2696aa9d_205ee",
+        "offset": 36731247,
+        "size": 20674
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_2696aa9d_205ee.Social_VoiceCUE.Popori_F_BegCue_dup",
+        "name": "5036f887_2696aa9d_205ee",
+        "offset": 1108301,
+        "size": 20516
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_85",
+        "target": "5036f887_3737d939_2064c.Female_VoiceCue.AttackFCue_dup",
+        "name": "5036f887_3737d939_2064c",
+        "offset": 37754231,
+        "size": 20389
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_3737d939_2064c.Female_VoiceCue.AttackFCue_dup",
+        "name": "5036f887_3737d939_2064c",
+        "offset": 1128817,
+        "size": 51810
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_89",
+        "target": "5036f887_8247da09_2063e.Female_VoiceCue.PickupCue_dup",
+        "name": "5036f887_8247da09_2063e",
+        "offset": 119640292,
+        "size": 10893
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_8247da09_2063e.Female_VoiceCue.PickupCue_dup",
+        "name": "5036f887_8247da09_2063e",
+        "offset": 1180627,
+        "size": 33478
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_84",
+        "target": "5036f887_315524c6_205ef.Social_VoiceCUE.Popori_F_AttackCue_dup",
+        "name": "5036f887_315524c6_205ef",
+        "offset": 127131308,
+        "size": 7757
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_315524c6_205ef.Social_VoiceCUE.Popori_F_AttackCue_dup",
+        "name": "5036f887_315524c6_205ef",
+        "offset": 1214105,
+        "size": 19275
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_92",
+        "target": "5036f887_a3c49485_20634.Female_VoiceCue.SitDownCUE_dup",
+        "name": "5036f887_a3c49485_20634",
+        "offset": 27260497,
+        "size": 13350
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_a3c49485_20634.Female_VoiceCue.SitDownCUE_dup",
+        "name": "5036f887_a3c49485_20634",
+        "offset": 1233380,
+        "size": 46732
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_92",
+        "target": "5036f887_acc5d29a_2063f.Female_VoiceCue.OutWeaponCue_dup",
+        "name": "5036f887_acc5d29a_2063f",
+        "offset": 105963449,
+        "size": 12335
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_acc5d29a_2063f.Female_VoiceCue.OutWeaponCue_dup",
+        "name": "5036f887_acc5d29a_2063f",
+        "offset": 1280112,
+        "size": 25423
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_93",
+        "target": "5036f887_b4ebf2dd_20636.Female_VoiceCue.ShotMCue_dup",
+        "name": "5036f887_b4ebf2dd_20636",
+        "offset": 31370661,
+        "size": 20173
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_b4ebf2dd_20636.Female_VoiceCue.ShotMCue_dup",
+        "name": "5036f887_b4ebf2dd_20636",
+        "offset": 1305535,
+        "size": 44692
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_94",
+        "target": "5036f887_c3c516a8_20639.Female_VoiceCue.Run00Cue_dup",
+        "name": "5036f887_c3c516a8_20639",
+        "offset": 11909151,
+        "size": 8823
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_c3c516a8_20639.Female_VoiceCue.Run00Cue_dup",
+        "name": "5036f887_c3c516a8_20639",
+        "offset": 1350227,
+        "size": 25726
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_94",
+        "target": "5036f887_cadff4a2_20647.Female_VoiceCue.ClimbStart00Cue_dup",
+        "name": "5036f887_cadff4a2_20647",
+        "offset": 61186965,
+        "size": 9196
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_cadff4a2_20647.Female_VoiceCue.ClimbStart00Cue_dup",
+        "name": "5036f887_cadff4a2_20647",
+        "offset": 1375953,
+        "size": 23901
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_94",
+        "target": "5036f887_cae5ee33_205e4.Social_VoiceCUE.Popori_F_SobCue_dup",
+        "name": "5036f887_cae5ee33_205e4",
+        "offset": 61256256,
+        "size": 25225
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_cae5ee33_205e4.Social_VoiceCUE.Popori_F_SobCue_dup",
+        "name": "5036f887_cae5ee33_205e4",
+        "offset": 1399854,
+        "size": 59260
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_95",
+        "target": "5036f887_d7ed08a5_2063c.Female_VoiceCue.PreAttackMCue_dup",
+        "name": "5036f887_d7ed08a5_2063c",
+        "offset": 29789872,
+        "size": 19774
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_d7ed08a5_2063c.Female_VoiceCue.PreAttackMCue_dup",
+        "name": "5036f887_d7ed08a5_2063c",
+        "offset": 1459114,
+        "size": 68916
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_95",
+        "target": "5036f887_d9d07f9c_205e2.Social_VoiceCUE.Popori_F_VictoryCue_dup",
+        "name": "5036f887_d9d07f9c_205e2",
+        "offset": 41483633,
+        "size": 10314
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_d9d07f9c_205e2.Social_VoiceCUE.Popori_F_VictoryCue_dup",
+        "name": "5036f887_d9d07f9c_205e2",
+        "offset": 1528030,
+        "size": 18862
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_95",
+        "target": "5036f887_d49fcea3_20648.Female_VoiceCue.ClimbEndCue_dup",
+        "name": "5036f887_d49fcea3_20648",
+        "offset": 8006165,
+        "size": 15606
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_d49fcea3_20648.Female_VoiceCue.ClimbEndCue_dup",
+        "name": "5036f887_d49fcea3_20648",
+        "offset": 1546892,
+        "size": 41611
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_95",
+        "target": "5036f887_d3704ff2_20641.Female_VoiceCue.GroggyCUE_dup",
+        "name": "5036f887_d3704ff2_20641",
+        "offset": 1802628,
+        "size": 36181
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_d3704ff2_20641.Female_VoiceCue.GroggyCUE_dup",
+        "name": "5036f887_d3704ff2_20641",
+        "offset": 1588503,
+        "size": 65355
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_95",
+        "target": "5036f887_daa0180b_20632.Female_VoiceCue.StandUpCUE_dup",
+        "name": "5036f887_daa0180b_20632",
+        "offset": 59957588,
+        "size": 11279
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_daa0180b_20632.Female_VoiceCue.StandUpCUE_dup",
+        "name": "5036f887_daa0180b_20632",
+        "offset": 1653858,
+        "size": 28426
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_95",
+        "target": "5036f887_e1e0046f_205e7.Social_VoiceCUE.Popori_F_RequestCue_dup",
+        "name": "5036f887_e1e0046f_205e7",
+        "offset": 129216390,
+        "size": 19335
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_e1e0046f_205e7.Social_VoiceCUE.Popori_F_RequestCue_dup",
+        "name": "5036f887_e1e0046f_205e7",
+        "offset": 1682284,
+        "size": 42594
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_96",
+        "target": "5036f887_e2a703ed_20645.Female_VoiceCue.DamageCUE_dup",
+        "name": "5036f887_e2a703ed_20645",
+        "offset": 2567940,
+        "size": 17164
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_e2a703ed_20645.Female_VoiceCue.DamageCUE_dup",
+        "name": "5036f887_e2a703ed_20645",
+        "offset": 1724878,
+        "size": 54994
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_96",
+        "target": "5036f887_e5b2e983_20633.Female_VoiceCue.SmallDamageCUE_dup",
+        "name": "5036f887_e5b2e983_20633",
+        "offset": 27070603,
+        "size": 17211
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_e5b2e983_20633.Female_VoiceCue.SmallDamageCUE_dup",
+        "name": "5036f887_e5b2e983_20633",
+        "offset": 1779872,
+        "size": 54308
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_96",
+        "target": "5036f887_f1cd5ad9_20637.Female_VoiceCue.ShotLCue_dup",
+        "name": "5036f887_f1cd5ad9_20637",
+        "offset": 126332240,
+        "size": 31345
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_f1cd5ad9_20637.Female_VoiceCue.ShotLCue_dup",
+        "name": "5036f887_f1cd5ad9_20637",
+        "offset": 1834180,
+        "size": 54100
+      }
+    },
+    {
+      "original": {
+        "filename": "5036f887_97",
+        "target": "5036f887_fd18539b_2063a.Female_VoiceCue.RoarCUE_dup",
+        "name": "5036f887_fd18539b_2063a",
+        "offset": 71276178,
+        "size": 31510
+      },
+      "replacement": {
+        "filename": "CEM_ElinVoice18",
+        "target": "5036f887_fd18539b_2063a.Female_VoiceCue.RoarCUE_dup",
+        "name": "5036f887_fd18539b_2063a",
+        "offset": 1888280,
+        "size": 85972
+      }
+    }
+  ],
+  "serialization": "preserved-native-audio-only",
+  "bulkDescriptorsPerWave": 9
+}

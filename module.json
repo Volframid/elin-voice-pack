@@ -1,8 +1,8 @@
 {
   "name": "elin-voice-pack",
   "author": "CEM",
-  "version": "0.4.4",
-  "description": "Original Japanese Elin composite voice pack with backed-up, verified mapping installation.",
+  "version": "0.6.1",
+  "description": "Selectable Elin voices with a modern preview library and verified next-launch installation.",
   "keywords": [
     "network"
   ],
