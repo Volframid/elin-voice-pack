@@ -28,6 +28,19 @@ function loadGlobal(f,guard=()=>{}){
   vm.runInThisContext(Module.wrap(fs.readFileSync(file,'utf8')),{filename:file})(module.exports,name=>name==='./auto'?auto:name==='./process-guard'?guard:native(name),module,path.join(f.local,'lib/global.js'),path.join(f.local,'lib'));
   return new module.exports({log(){},warn(){}});
 }
+if(process.env.ELIN_UNTRACKED_CRASH){
+  const info=JSON.parse(process.env.ELIN_UNTRACKED_CRASH);
+  assert(info.local.startsWith(path.join(os.tmpdir(),'elin-profiles-')) && info.game===path.join(info.local,'game'));
+  fs.rmSync(temp,{recursive:true,force:true});const p=legacy.paths(info.local,info.game),opened=new Map(),write=fs.writeFileSync,open=fs.openSync,link=fs.linkSync,unlink=fs.unlinkSync,exit=()=>process.exit(86);
+  fs.openSync=function(file,...args){const fd=open(file,...args);opened.set(fd,file);return fd;};
+  fs.writeFileSync=function(file,bytes,...args){const target=typeof file==='number'?opened.get(file):file;
+    for(const [kind,base]of [['backup',p.backup],['ledger',p.state]])if(typeof target==='string' && target.startsWith(base+'.elin-voice.')){if(info.point===kind+'-prefix'){write(file,bytes.slice(0,7),...args);exit();}write(file,bytes,...args);if(info.point===kind+'-temp')exit();return;}
+    return write(file,bytes,...args);
+  };
+  fs.linkSync=function(from,to){link(from,to);if((info.point==='backup-commit'&&to===p.backup)||(info.point==='ledger-commit'&&to===p.state))exit();};
+  fs.unlinkSync=function(file){unlink(file);if(info.point==='asset-delete'&&file===p.asset)exit();};
+  profiles.apply(info.local,info.game,()=>{});process.exit(87);
+}
 if(process.env.ELIN_PROFILE_CRASH){
   const info=JSON.parse(process.env.ELIN_PROFILE_CRASH);
   assert(info.local.startsWith(path.join(os.tmpdir(),'elin-profiles-')) && info.game===path.join(info.local,'game'));
@@ -59,6 +72,45 @@ test('legacy -> Voice10 -> every custom voice -> native Original -> Voice10',()=
   profiles.restore(f.local,f.game,()=>{});assert(fs.readFileSync(f.p.mapper).equals(f.bytes));
 });
 function retiredOrphan(){const f=fixture();legacy.apply(f.local,f.game,()=>{});legacy.restore(f.local,f.game,()=>{});fs.copyFileSync(path.join(f.local,legacy.spec.source),f.p.asset);return f;}
+function untrackedLegacy(mapped,keepBackup=false){const f=mapped?fixture():retiredOrphan();if(mapped)legacy.apply(f.local,f.game,()=>{});fs.unlinkSync(f.p.state);if(!keepBackup)fs.unlinkSync(f.p.backup);return f;}
+for(const mapped of [false,true])test('missing legacy ledger '+(mapped?'mapped installation':'orphan')+' is inspected read-only and migrated safely',()=>{
+  const f=untrackedLegacy(mapped),before=snapshot(f),data=mapper.parse(fs.readFileSync(f.p.mapper)),unrelated=data.groups.find(g=>g.filename==='unrelated').raw;
+  assert.equal(profiles.inspect(f.local,f.game).alreadyInstalled,false);assert.equal(profiles.status(f.local,f.game).pending,true);assert.deepEqual(snapshot(f),before);
+  profiles.apply(f.local,f.game,()=>{});active(f,'voice-10');assert(!fs.existsSync(f.p.asset));const recovered=fs.readFileSync(f.p.backup);assert.equal(mapper.parse(recovered).groups.find(g=>g.filename==='unrelated').raw,unrelated);
+  profiles.restore(f.local,f.game,()=>{});assert(fs.readFileSync(f.p.mapper).equals(recovered));for(const r of legacy.spec.routes)assert(mapper.equalRow(mapper.parse(recovered).rows.get(r.original.target),r.original));
+});
+for(const mapped of [false,true])test('missing legacy ledger '+(mapped?'mapped installation':'orphan')+' preserves verified existing backup and supports Original',()=>{
+  const f=untrackedLegacy(mapped,true),backup=fs.readFileSync(f.p.backup);profiles.select(f.local,'voice-05');assert.equal(profiles.inspect(f.local,f.game).alreadyInstalled,false);profiles.apply(f.local,f.game,()=>{});active(f,'voice-05');assert(!fs.existsSync(f.p.asset));assert(fs.readFileSync(f.p.backup).equals(backup));assert(fs.readFileSync(f.p.mapper).equals(backup));
+});
+for(const kind of ['mixed-routes','extra-owned-route','duplicate-owned-route','case-alias-group','altered-container','foreign-backup','foreign-ledger','corrupt-ledger','playing','corrupt-requested-voice','destination-collision'])test('untracked legacy refuses '+kind+' without resource writes',()=>{
+  const f=untrackedLegacy(true),route=legacy.spec.routes[0];
+  if(kind==='mixed-routes')fs.writeFileSync(f.p.mapper,mapper.replace(fs.readFileSync(f.p.mapper),[route.replacement],[route.original]));
+  if(kind==='extra-owned-route'||kind==='duplicate-owned-route'){const raw=kind==='extra-owned-route'?'Foreign.Audio,Foreign,0,1,|':[route.replacement.target,route.replacement.name,route.replacement.offset,route.replacement.size,''].join(',')+'|';fs.writeFileSync(f.p.mapper,mapper.encode(Buffer.from(mapper.decode(fs.readFileSync(f.p.mapper)).toString('latin1').replace(legacy.spec.container+'?',legacy.spec.container+'?'+raw),'latin1')));}
+  if(kind==='case-alias-group')fs.writeFileSync(f.p.mapper,mapper.encode(Buffer.concat([mapper.decode(fs.readFileSync(f.p.mapper)),Buffer.from(legacy.spec.container.toLowerCase()+'?!','latin1')])));
+  if(kind==='altered-container')fs.appendFileSync(f.p.asset,'foreign');
+  if(kind==='foreign-backup')fs.writeFileSync(f.p.backup,'foreign backup');
+  if(kind==='foreign-ledger')fs.writeFileSync(f.p.state,JSON.stringify({version:1,game:f.game,status:'installed',sourceHash:'a'.repeat(64)}));
+  if(kind==='corrupt-ledger')fs.writeFileSync(f.p.state,'broken');
+  if(kind==='corrupt-requested-voice')fs.appendFileSync(path.join(f.local,engines.get('voice-10').spec.source),'tamper');
+  if(kind==='destination-collision')fs.writeFileSync(engines.get('voice-10').paths(f.local,f.game).asset,'foreign container');
+  const before=snapshot(f);assert.throws(()=>profiles.apply(f.local,f.game,()=>{if(kind==='playing')throw Error('playing');}));assert.deepEqual(snapshot(f),before);
+});
+for(const field of ['mapper','state','backup','asset'])test('untracked adoption detects '+field+' mutation during guard',()=>{
+  const f=untrackedLegacy(true);let after,changed=false;
+  assert.throws(()=>profiles.apply(f.local,f.game,()=>{if(!changed){changed=true;fs.writeFileSync(f.p[field],'foreign concurrent bytes');after=snapshot(f);}}),/changed during adoption/);assert(changed);assert.deepEqual(snapshot(f),after);
+});
+for(const field of ['backup','state'])test('untracked adoption never overwrites concurrent '+field+' at exclusive commit',()=>{
+  const f=untrackedLegacy(true),link=fs.linkSync;let collided=false;
+  fs.linkSync=(from,to)=>{if(to===f.p[field]){collided=true;fs.writeFileSync(to,'foreign concurrent file',{flag:'wx'});}return link(from,to);};
+  try{assert.throws(()=>profiles.apply(f.local,f.game,()=>{}),/EEXIST/);}finally{fs.linkSync=link;}
+  assert(collided);assert.equal(fs.readFileSync(f.p[field],'utf8'),'foreign concurrent file');assert(fs.existsSync(f.p.asset));assert(mapper.references(mapper.parse(fs.readFileSync(f.p.mapper)),legacy.spec.container));
+});
+for(const mapped of [false,true])for(const point of ['backup-prefix','backup-temp','backup-commit','ledger-prefix','ledger-temp','ledger-commit','asset-delete'])test('real worker exit during untracked '+point+(mapped?' mapped':' orphan')+' resumes safely',()=>{
+  const f=untrackedLegacy(mapped),result=cp.spawnSync(process.execPath,[__filename],{env:Object.assign({},process.env,{ELIN_UNTRACKED_CRASH:JSON.stringify({local:f.local,game:f.game,point})}),encoding:'utf8',windowsHide:true,timeout:30000});assert.equal(result.status,86,result.stderr);
+  const leftovers=fs.readdirSync(f.p.data).filter(n=>n.endsWith('.tmp')).map(n=>{const file=path.join(f.p.data,n);return[file,hash(fs.readFileSync(file))];});
+  profiles.apply(f.local,f.game,()=>{});active(f,'voice-10');assert(!fs.existsSync(f.p.asset));for(const[file,digest]of leftovers)assert.equal(hash(fs.readFileSync(file)),digest);
+  const baseline=fs.readFileSync(f.p.backup);profiles.restore(f.local,f.game,()=>{});assert(fs.readFileSync(f.p.mapper).equals(baseline));
+});
 test('verified restored JP18 orphan is removed before default Voice10 installation',()=>{
   const f=retiredOrphan(),backup=fs.readFileSync(f.p.backup);profiles.apply(f.local,f.game,()=>{});active(f,'voice-10');assert(!fs.existsSync(f.p.asset));assert(fs.readFileSync(f.p.backup).equals(backup));profiles.restore(f.local,f.game,()=>{});assert(fs.readFileSync(f.p.mapper).equals(f.bytes));
 });
