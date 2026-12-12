@@ -177,6 +177,42 @@ for(const selective of [false,true])for(const point of ['pending-prefix','pendin
   const files=[];for(const dir of [f.p.data,path.dirname(f.p.mapper)])for(const name of fs.readdirSync(dir))if(name.endsWith('.tmp')){const file=path.join(dir,name);files.push([file,hash(fs.readFileSync(file))]);}
   profiles.apply(f.local,f.game,()=>{});active(f,'voice-16');for(const [file,digest] of files)assert.equal(hash(fs.readFileSync(file)),digest);if(selective)assert(mapper.parse(fs.readFileSync(f.p.mapper)).rows.has('New.UI'));
 });
+test('Elin login maps all character slots to local slot 04 only on a verified client',()=>{
+  let login,state;
+  const messages=[],client={installed:true};
+  const mod={majorPatchVersion:100,clientMod:client,globalMod:{installed:true,activeVoice:'Voice 10',reportPlayer:value=>{state=value;}},
+    command:{add(){},remove(){},message:line=>messages.push(line)},hook:(name,v,opt,fn)=>{login=fn;},unhook(){}};
+  const network=new(require('../lib/network'))(mod);
+  for(const slot of [15,...Array.from({length:23},(_,i)=>i)]){
+    const e={templateId:11002,appearance:{voice:slot,skinColor:77,tattoos:16}};
+    assert.equal(login(e),slot===4?undefined:true);
+    assert.deepEqual(e.appearance,{voice:4,skinColor:77,tattoos:16});
+    assert.equal(state.characterVoice,slot);assert.equal(state.clientVoice,4);
+    assert.equal(state.localVoiceOverride,slot!==4);assert.equal(state.voiceMatchesPack,true);
+    const packed={templateId:11002,appearance:0xa500010203040506n | (BigInt(slot)<<48n)};
+    assert.equal(login(packed),slot===4?undefined:true);assert.equal(packed.appearance,0xa504010203040506n);
+  }
+  for(const slot of [23,249,255,256,-1,null]){
+    const e={templateId:11002,appearance:{voice:slot}};
+    messages.length=0;assert.equal(login(e),undefined);assert.equal(e.appearance.voice,slot);
+    assert(!messages.some(line=>line.includes('active locally')));assert.equal(state.voiceMatchesPack,false);
+  }
+  client.installed=false;
+  const e={templateId:11002,appearance:{voice:15}};
+  assert.equal(login(e),undefined);assert.equal(e.appearance.voice,15);
+  client.installed=true;e.templateId=10102;assert.equal(login(e),undefined);assert.equal(e.appearance.voice,15);
+  network.destructor();
+});
+test('a later verified installation clears a prior deferred setup error, without writing game files',()=>{
+  const f=fixture(),global=loadGlobal(f,()=>{throw Error('Game open');});
+  const diagnostic=()=>JSON.parse(fs.readFileSync(path.join(f.local,'data/diagnostics.json')));
+  assert.equal(diagnostic().error,'Game open');
+  profiles.apply(f.local,f.game,()=>{});
+  const before=snapshot(f);
+  assert.equal(global.inspectClient({arch:'x64',path:'fixture',protocolVersion:376012}).installed,true);
+  assert.equal(diagnostic().stage,'existing-installation-verified');
+  assert(!Object.hasOwn(diagnostic(),'error'));assert.deepEqual(snapshot(f),before);
+});
 test('native panel selection, status, local-only login overrides and cleanup',()=>{
   const f=fixture(),global=loadGlobal(f),messages=[],packets=[];let command,login,removed=false,unhooked=false;
   const network=new(require('../lib/network'))({globalMod:global,clientMod:{game:f.game,installed:true},majorPatchVersion:100,hook:(n,v,o,fn)=>{assert.equal(n,'S_LOGIN');login=fn;return 7;},unhook:id=>{assert.equal(id,7);unhooked=true;},warn(){},toClient:(name,version,data)=>packets.push({name,version,data}),command:{add:(aliases,fn)=>{assert(aliases.includes('voice'));command=fn;},remove:()=>{removed=true;},message:text=>messages.push(text)}});

@@ -43,7 +43,7 @@ Updating an existing JP18 installation automatically restores its old routes and
 
 If the old installation record is missing, the module can recover an unchanged JP18 container with the complete known route set. It records a verified restoration baseline before removing the old package. Other current mappings are preserved; mixed routes, altered files and conflicting backups stop setup without being overwritten.
 
-On a verified Elin login, the incoming client appearance is locally set to voice slot 04. Your saved server selection and other appearance fields remain unchanged. Other races are not switched. Characters sharing the same voice resources can sound different on your client. Other players do not hear the replacement audio.
+On a verified Elin login, character creation slots 00 through 22 are mapped locally to voice slot 04. Unknown and muted voice IDs are left unchanged. Your saved server selection and other appearance fields remain unchanged. Other races are not switched. Characters sharing the same voice resources can sound different on your client. Other players do not hear the replacement audio.
 
 When Toolbox unloads the module with TERA closed, its active custom routes are restored. If TERA is still running, restoration is deferred. For maintenance, close TERA and Toolbox, then run `voice-pack.cmd status` or `voice-pack.cmd restore`. Keep the module's private data folder until restoration is complete; it holds verified backups and transaction metadata.
 
