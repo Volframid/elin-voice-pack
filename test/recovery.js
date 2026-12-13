@@ -186,6 +186,75 @@ test('separate Node process exits abruptly at '+point+' and recovery resumes',()
   f.install.restore(f.local,f.game,()=>{});checkRecovered(f);
   for(const item of leftovers)assert(fs.readFileSync(item.file).equals(item.bytes),'An abandoned temp was changed or removed');
 });}
+// Exercise the actual rename boundary, including failures after the mapper was written.
+function locked(f,status,fail){
+  let attempts=0;
+  const engine=load({renameSync(from,to){
+    if(to===f.p.state && JSON.parse(fs.readFileSync(from)).status===status){
+      const code=fail(++attempts,from);
+      if(code)throw Object.assign(Error('simulated '+code),{code});
+    }
+    fs.renameSync(from,to);
+  }});
+  return {engine,count:()=>attempts};
+}
+test('four transient ledger failures succeed on the fifth attempt',()=>{
+  const f=fixture(),op=locked(f,'prepared',i=>['EPERM','EBUSY','EACCES','EPERM'][i-1]);
+  op.engine.apply(f.local,f.game,()=>{});
+  assert.equal(op.count(),5);assert.equal(JSON.parse(fs.readFileSync(f.p.state)).status,'installed');
+});
+for(const [code,n] of [['EPERM',5],['ENOSPC',1]]){
+  test(code+' stops after '+n+' ledger attempts without installing',()=>{
+    const f=fixture(),op=locked(f,'prepared',()=>code);
+    assert.throws(()=>op.engine.apply(f.local,f.game,()=>{}),{code});
+    assert.equal(op.count(),n);assert(!fs.existsSync(f.p.state));assert(!fs.existsSync(f.p.asset));
+    assert(fs.readFileSync(f.p.mapper).equals(f.bytes));
+    assert(!fs.readdirSync(f.p.data).some(k=>k.endsWith('.tmp')));
+    f.install.apply(f.local,f.game,()=>{});
+    assert.equal(JSON.parse(fs.readFileSync(f.p.state)).status,'installed');
+  });
+}
+test('a foreign temporary file replacing the blocked ledger is preserved',()=>{
+  const f=fixture();let replacement;
+  const op=locked(f,'prepared',(i,file)=>{
+    replacement=file;fs.renameSync(file,file+'.moved');fs.writeFileSync(file,'foreign');return 'EBUSY';
+  });
+  assert.throws(()=>op.engine.apply(f.local,f.game,()=>{}),/temporary file changed/);
+  assert.equal(fs.readFileSync(replacement,'utf8'),'foreign');
+});
+test('first install cannot reuse an unrelated backup',()=>{
+  const f=fixture();fs.mkdirSync(f.p.data,{recursive:true});fs.writeFileSync(f.p.backup,'unknown');
+  const before=snapshot(f);
+  assert.throws(()=>f.install.apply(f.local,f.game,()=>{}),/Unverified voice backup/);
+  assert.deepEqual(snapshot(f),before);
+});
+test('a changed ledger during install retry is never rolled back over',()=>{
+  const f=fixture(),op=locked(f,'installed',()=>{fs.writeFileSync(f.p.state,'{"other":true}');return 'EPERM';});
+  assert.throws(()=>op.engine.apply(f.local,f.game,()=>{}),/changed during ledger retry/);
+  assert.equal(op.count(),1);assert.deepEqual(JSON.parse(fs.readFileSync(f.p.state)),{other:true});
+});
+test('a changed temporary ledger stops before rename',()=>{
+  const f=fixture(),op=locked(f,'prepared',(i,file)=>{fs.writeFileSync(file,'{}');return 'EPERM';});
+  assert.throws(()=>op.engine.apply(f.local,f.game,()=>{}),/temporary file changed/);
+  assert.equal(op.count(),1);assert(!fs.existsSync(f.p.state));
+});
+test('a failed game guard aborts a restore retry without modifying game files',()=>{
+  const f=fixture();f.install.apply(f.local,f.game,()=>{});const before=snapshot(f);
+  const op=locked(f,'restoring',()=> 'EBUSY');
+  assert.throws(()=>op.engine.restore(f.local,f.game,()=>{if(op.count())throw Error('game started');}),/game started/);
+  assert.equal(op.count(),1);assert.deepEqual(snapshot(f),before);
+});
+test('a temporary ledger lock during recovery keeps the verified baseline',()=>{
+  const f=stale(),op=locked(f,'recovering',i=>i===1?'EPERM':null);
+  op.engine.restore(f.local,f.game,()=>{});assert.equal(op.count(),2);checkRecovered(f);
+});
+test('a transient lock during restore completes the original transaction',()=>{
+  const f=fixture();f.install.apply(f.local,f.game,()=>{});
+  const op=locked(f,'restored',i=>i===1?'EACCES':null);
+  op.engine.restore(f.local,f.game,()=>{});
+  assert.equal(op.count(),2);assert(fs.readFileSync(f.p.mapper).equals(f.bytes));
+  assert.equal(JSON.parse(fs.readFileSync(f.p.state)).status,'restored');
+});
 test('unknown ledger fields survive recovery and subsequent installation',()=>{
   const f=stale(),state=JSON.parse(fs.readFileSync(f.p.state));state.localNote={retain:'yes'};fs.writeFileSync(f.p.state,JSON.stringify(state));f.install.restore(f.local,f.game,()=>{});assert.deepEqual(JSON.parse(fs.readFileSync(f.p.state)).localNote,state.localNote);f.install.apply(f.local,f.game,()=>{});assert.deepEqual(JSON.parse(fs.readFileSync(f.p.state)).localNote,state.localNote);
 });

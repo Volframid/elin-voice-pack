@@ -61,6 +61,10 @@ Installation requires the reviewed client route layout. Unknown builds are rejec
 
 Validation covers native graph preservation, byte-identical no-op and inverse audio reconstruction, all nine platform bulk descriptors per wave, package targets, numbered object names, source audio hashes, Ogg checksums, profile switching, interrupted restore recovery and local-only login serialization. Structurally incomplete sound payloads are rejected before installation. These checks do not establish live playback compatibility on every client; verify combat, movement and social sounds in the game after the first install.
 
+## Temporary file locks
+
+If Windows blocks replacement of the local installation record during setup or recovery, the module retries after 50, 100, 200 and 400 ms. Each retry rechecks the transaction. If the file stays locked, close TERA and restart Toolbox. Keep the data folder intact.
+
 ## Privacy
 
 Selection, detected client paths, installation ledgers, backups and diagnostics remain local in data. LOCAL_UPDATES.md, private configuration, logs and working files are excluded from update manifests and public packages. No account credentials are needed.
