@@ -29,9 +29,15 @@ The dark custom frame matches Toolbox's companion windows. **Playing now** shows
 
 ![Voice library with local audio previews](docs/voice-library.png)
 
-`/8 voice status` reports the active voice and any pending change. `/8 elinvoice` opens the same panel. Advanced selection syntax: `/8 voice select voice-10`. If the desktop interface is unavailable, the native in-game menu opens automatically; `/8 voice game` also opens that menu directly.
+On Asura patch 100, the module also sets the local Elin slot at character selection and keeps it on later appearance updates. No standalone voice change is sent on spawn. This does not load a different pack mid-session. The server selection stays unchanged.
 
-## Installation and restoration
+`/8 voice status` reports the installed files, pending selection and last mapping source. Audio playback cannot be verified from these values. `/8 elinvoice` opens the same panel. Advanced selection syntax: `/8 voice select voice-10`. If the desktop interface is unavailable, the native in-game menu opens automatically; `/8 voice game` also opens that menu directly.
+
+## Native Asura voices
+
+On supported Asura clients, the module verifies the selected built-in package and routes the local Elin to its own voice slot. Voice 10 uses slot 09 and Voice 22 uses slot 21. No separate voice package is loaded for these choices. For the first migration, close TERA and start Toolbox first so it can safely restore the old mapping. A failed verification stops setup. The selected voice stays fixed for the session.
+
+## Installation and restoration for older clients
 
 The module verifies all 44 reviewed Elin combat, movement and social cue routes before installing a custom composite container. Only the selected container is installed in the client. All six custom choices are included with the module; Original uses native game resources.
 
@@ -43,7 +49,7 @@ Updating an existing JP18 installation automatically restores its old routes and
 
 If the old installation record is missing, the module can recover an unchanged JP18 container with the complete known route set. It records a verified restoration baseline before removing the old package. Other current mappings are preserved; mixed routes, altered files and conflicting backups stop setup without being overwritten.
 
-On a verified Elin login, character creation slots 00 through 22 are mapped locally to voice slot 04. Unknown and muted voice IDs are left unchanged. Your saved server selection and other appearance fields remain unchanged. Other races are not switched. Characters sharing the same voice resources can sound different on your client. Other players do not hear the replacement audio.
+On a verified Elin login, supported character voices are mapped locally to the chosen native slot or to slot 04 on older clients. Unknown and muted voice IDs are left unchanged. Your saved server selection and other appearance fields remain unchanged. Other races are not switched. Characters sharing the same voice resources can sound different on your client. Other players do not hear the replacement audio.
 
 When Toolbox unloads the module with TERA closed, its active custom routes are restored. If TERA is still running, restoration is deferred. For maintenance, close TERA and Toolbox, then run `voice-pack.cmd status` or `voice-pack.cmd restore`. Keep the module's private data folder until restoration is complete; it holds verified backups and transaction metadata.
 

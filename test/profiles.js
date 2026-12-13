@@ -181,7 +181,7 @@ test('Elin login maps all character slots to local slot 04 only on a verified cl
   let login,state;
   const messages=[],client={installed:true};
   const mod={majorPatchVersion:100,clientMod:client,globalMod:{installed:true,activeVoice:'Voice 10',reportPlayer:value=>{state=value;}},
-    command:{add(){},remove(){},message:line=>messages.push(line)},hook:(name,v,opt,fn)=>{login=fn;},unhook(){}};
+    command:{add(){},remove(){},message:line=>messages.push(line)},hook:(name,v,opt,fn)=>{if(name==='S_LOGIN')login=fn;},unhook(){}};
   const network=new(require('../lib/network'))(mod);
   for(const slot of [15,...Array.from({length:23},(_,i)=>i)]){
     const e={templateId:11002,appearance:{voice:slot,skinColor:77,tattoos:16}};
@@ -195,7 +195,7 @@ test('Elin login maps all character slots to local slot 04 only on a verified cl
   for(const slot of [23,249,255,256,-1,null]){
     const e={templateId:11002,appearance:{voice:slot}};
     messages.length=0;assert.equal(login(e),undefined);assert.equal(e.appearance.voice,slot);
-    assert(!messages.some(line=>line.includes('active locally')));assert.equal(state.voiceMatchesPack,false);
+    assert(!messages.some(line=>line.includes('mapped to local slot')));assert.equal(state.voiceMatchesPack,false);
   }
   client.installed=false;
   const e={templateId:11002,appearance:{voice:15}};
@@ -215,11 +215,11 @@ test('a later verified installation clears a prior deferred setup error, without
 });
 test('native panel selection, status, local-only login overrides and cleanup',()=>{
   const f=fixture(),global=loadGlobal(f),messages=[],packets=[];let command,login,removed=false,unhooked=false;
-  const network=new(require('../lib/network'))({globalMod:global,clientMod:{game:f.game,installed:true},majorPatchVersion:100,hook:(n,v,o,fn)=>{assert.equal(n,'S_LOGIN');login=fn;return 7;},unhook:id=>{assert.equal(id,7);unhooked=true;},warn(){},toClient:(name,version,data)=>packets.push({name,version,data}),command:{add:(aliases,fn)=>{assert(aliases.includes('voice'));command=fn;},remove:()=>{removed=true;},message:text=>messages.push(text)}});
+  const network=new(require('../lib/network'))({globalMod:global,clientMod:{game:f.game,installed:true},majorPatchVersion:100,hook:(n,v,o,fn)=>{if(n==='S_LOGIN'){login=fn;return 7;}return n;},unhook:id=>{if(id===7)unhooked=true;},warn(){},toClient:(name,version,data)=>packets.push({name,version,data}),command:{add:(aliases,fn)=>{assert(aliases.includes('voice'));command=fn;},remove:()=>{removed=true;},message:text=>messages.push(text)}});
   const before=snapshot(f);command();assert.equal(packets[0].name,'S_ANNOUNCE_UPDATE_NOTIFICATION');assert.equal((packets[0].data.body.match(/admincommand:/g)||[]).length,7);assert(packets[0].data.body.includes('Voice 10 [Selected]'));
-  command('select','voice-16');assert.deepEqual(snapshot(f),before);command('status');assert(messages.some(s=>s.includes('Active: Voice 10 | Selected: Voice 16')));
-  const event={templateId:11002,appearance:{voice:0,skinColor:12}};assert.equal(login(event),true);assert.deepEqual(event.appearance,{voice:4,skinColor:12});assert.equal(messages[messages.length-1],'Voice 10 active locally.');
-  global.activeVoice='Voice 16';login({templateId:11002,appearance:{voice:4}});assert.equal(messages[messages.length-1],'Voice 16 active locally.');
+  command('select','voice-16');assert.deepEqual(snapshot(f),before);command('status');assert(messages.some(s=>s.includes('Files: Voice 10 | Selected: Voice 16')));
+  const event={templateId:11002,appearance:{voice:0,skinColor:12}};assert.equal(login(event),true);assert.deepEqual(event.appearance,{voice:4,skinColor:12});assert.equal(messages[messages.length-1],'Voice 10 mapped to local slot 04.');
+  global.activeVoice='Voice 16';login({templateId:11002,appearance:{voice:4}});assert.equal(messages[messages.length-1],'Voice 16 mapped to local slot 04.');
   const other={templateId:10102,appearance:{voice:0}};assert.equal(login(other),undefined);assert.equal(other.appearance.voice,0);
   network.destructor();assert(removed&&unhooked);global.destructor();
 });
