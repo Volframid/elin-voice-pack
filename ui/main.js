@@ -27,9 +27,9 @@ function render(value){
   document.getElementById('version').textContent='Version '+value.version+' · CEM';
   document.getElementById('active-label').textContent=value.activeLabel||'Not verified';
   document.getElementById('selected-label').textContent=value.selectedLabel||'Choose a voice';
-  document.getElementById('next-description').textContent=value.pending?'Saved · waiting for next launch':'Your selected voice is ready';
+  document.getElementById('next-description').textContent=value.verified===false?'Voice files not verified':value.pending?'Saved · waiting for next launch':'Your selected voice is ready';
   const badge=document.getElementById('status');badge.className='status'+(value.verified===false?' connecting':value.pending?' pending':'');badge.textContent=value.verified===false?'NOT VERIFIED':value.pending?'RESTART TO APPLY':'UP TO DATE';
-  document.getElementById('footer-text').lastChild.textContent=value.pending?'Selection saved. Relaunch TERA when you are ready.':'All changes are saved automatically.';
+  document.getElementById('footer-text').lastChild.textContent=value.verified===false?'Close TERA and restart Toolbox after launcher updates.':value.pending?'Selection saved. Relaunch TERA when you are ready.':'All changes are saved automatically.';
   for(const voice of value.voices){
     const card=cardFor(voice),selected=voice.id===value.selected,active=voice.id===value.active;
     card.classList.toggle('selected',selected);card.classList.toggle('active',active);
