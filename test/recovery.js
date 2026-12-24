@@ -62,6 +62,53 @@ if(process.env.ELIN_CRASH_FIXTURE){
   install.restore(local,game,()=>{});process.exit(87);
 }
 try{
+for(const patch of [false,true])test('missing Voice 10 after another Toolbox restores'+(patch?' and a launcher patch':''),()=>{
+  const f=fixture(),voice=require('../lib/profiles/voice-10.json'),engine=load().forSpec(voice);
+  const target=path.join(f.local,voice.source);fs.mkdirSync(path.dirname(target),{recursive:true});
+  fs.copyFileSync(path.join(root,voice.source),target);
+  const guard=()=>{},p=engine.paths(f.local,f.game);
+  engine.apply(f.local,f.game,guard);
+  const other=path.join(f.local,'other'),q=engine.paths(other,f.game);
+  fs.mkdirSync(q.data,{recursive:true});fs.mkdirSync(path.dirname(path.join(other,voice.source)),{recursive:true});
+  fs.copyFileSync(target,path.join(other,voice.source));
+  for(const key of ['state','backup'])fs.copyFileSync(p[key],q[key]);
+  engine.restore(other,f.game,guard);
+  const baseline=patch?currentBaseline(f):f.bytes;
+  if(patch)fs.writeFileSync(p.mapper,baseline);
+  const before=snapshot({...f,p});
+  assert(engine.plan(f.local,f.game).recovery);
+  assert.deepEqual(snapshot({...f,p}),before);
+  assert.throws(()=>load({},()=>{throw Error('game open');}).forSpec(voice).apply(f.local,f.game,guard),/game open/);
+  assert.deepEqual(snapshot({...f,p}),before);
+  assert(engine.apply(f.local,f.game,guard).changed);
+  assert(engine.plan(f.local,f.game).alreadyInstalled);
+  assert(!engine.apply(f.local,f.game,guard).changed);
+  assert(fs.readFileSync(p.backup).equals(baseline));
+  assert.equal(fs.existsSync(p.backup+'.'+hash(f.bytes)),patch);
+  engine.restore(f.local,f.game,guard);
+  assert(fs.readFileSync(p.mapper).equals(baseline));assert(!fs.existsSync(p.asset));
+});
+test('a returning container is never removed during absent recovery',()=>{
+  const f=stale(),asset=fs.readFileSync(f.p.asset);fs.unlinkSync(f.p.asset);
+  const before=snapshot(f);
+  let checks=0;
+  assert.throws(()=>f.install.restore(f.local,f.game,()=>{if(++checks===2)fs.writeFileSync(f.p.asset,asset);}),/appeared/);
+  assert.equal(checks,2);
+  assert(fs.readFileSync(f.p.asset).equals(asset));assert.equal(snapshot(f)[f.p.mapper],before[f.p.mapper]);
+  assert.equal(snapshot(f)[f.p.state],before[f.p.state]);
+});
+test('missing container with still patched routes refuses mutation',()=>{
+  const f=fixture();f.install.apply(f.local,f.game,()=>{});fs.unlinkSync(f.p.asset);
+  const before=snapshot(f);assert.throws(()=>f.install.apply(f.local,f.game,()=>{}),/missing/);
+  assert.deepEqual(snapshot(f),before);
+});
+test('missing container after patch resumes interrupted backup rotation',()=>{
+  const f=stale();fs.unlinkSync(f.p.asset);
+  const install=load({renameSync(from,to){if(to===f.p.backup)throw Error('interrupted');fs.renameSync(from,to);}});
+  assert.throws(()=>install.restore(f.local,f.game,()=>{}),/interrupted/);
+  assert.equal(JSON.parse(fs.readFileSync(f.p.state)).status,'recovering');
+  f.install.restore(f.local,f.game,()=>{});checkRecovered(f);
+});
 test('bulk stale recovery preserves 3377 added and 176 changed unrelated routes',()=>{
   const f=fixture(),serialize=r=>[r.target,r.name,r.offset,r.size,''].join(',')+'|';
   const oldRows=Array.from({length:176},(_,i)=>({filename:'bulk_old',target:'Bulk.Old.'+i,name:'Old'+i,offset:100+i*100,size:20}));
@@ -258,7 +305,7 @@ test('a transient lock during restore completes the original transaction',()=>{
 test('unknown ledger fields survive recovery and subsequent installation',()=>{
   const f=stale(),state=JSON.parse(fs.readFileSync(f.p.state));state.localNote={retain:'yes'};fs.writeFileSync(f.p.state,JSON.stringify(state));f.install.restore(f.local,f.game,()=>{});assert.deepEqual(JSON.parse(fs.readFileSync(f.p.state)).localNote,state.localNote);f.install.apply(f.local,f.game,()=>{});assert.deepEqual(JSON.parse(fs.readFileSync(f.p.state)).localNote,state.localNote);
 });
-}finally{assert(temp.startsWith(os.tmpdir()+path.sep));fs.rmdirSync(temp,{recursive:true});}
+}finally{assert(temp.startsWith(os.tmpdir()+path.sep));fs.rmSync(temp,{recursive:true});}
 const result={node:process.version,tests,passed:tests.filter(t=>t.passed).length,failed:failures,liveGameWrites:false};
 if(process.env.ELIN_TEST_REPORT)fs.writeFileSync(process.env.ELIN_TEST_REPORT,JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify({node:result.node,passed:result.passed,failed:failures,liveGameWrites:false}));process.exitCode=failures?1:0;

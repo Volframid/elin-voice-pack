@@ -35,6 +35,10 @@ On compatible Elin logins, slots 00 through 22 map locally to slot 04. On Asura,
 
 Toolbox restores the managed routes when it unloads the module with TERA closed. If a file is temporarily locked, the module retries saving its installation record. For manual maintenance, close both TERA and Toolbox. Run `voice-pack.cmd status` to inspect the installation or `voice-pack.cmd restore` to restore the original mappings before removing the module.
 
+### Switching Toolbox folders or updating TERA
+
+Close TERA and stop the previous Toolbox before starting another copy. After a launcher patch, finish updating and start Toolbox before opening TERA. Each copy keeps its own voice preference. If another copy or the launcher has restored the original routes and removed the pack, setup checks the source, backup and all 44 routes before applying the selected voice. Changes outside those routes are preserved. If a check fails, keep your recovery files and inspect the warning before retrying.
+
 Keep the private `data` folder until restoration completes. It contains local preferences, client paths, diagnostics and recovery files. Conflicting mappings and altered packages stop setup to protect the installation.
 
 ## Credits
