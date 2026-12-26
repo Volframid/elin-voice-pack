@@ -60,6 +60,32 @@ if(process.env.ELIN_PROFILE_CRASH){
   profiles.apply(info.local,info.game,()=>{});process.exit(87);
 }
 try{
+test('fast destination scan agrees with the full rewrite for every custom profile',()=>{
+  const f=fixture();
+  for(const {spec} of engines.values()){
+    const old=spec.routes.map(r=>r.original),next=spec.routes.map(r=>r.replacement);
+    const mixed=mapper.decode(f.bytes).toString('latin1').replace('?', '?unrelated,name,001,002,|').replace('!', 'unrelated,alias,03,02,|!')+'empty?!';
+    const bytes=mapper.encode(Buffer.from(mixed,'latin1'));
+    const rewritten=mapper.replaceIntoUnusedGroup(bytes,old,next,spec.container);
+    assert(rewritten.equals(mapper.replace(bytes,old,next)));
+    const parsed=mapper.parse(rewritten);
+    assert(parsed.duplicates.has('unrelated') && parsed.duplicates.has('Other.Duplicate'));
+    assert.equal(parsed.entryCount,mapper.parse(bytes).entryCount);
+  }
+});
+for(const extra of ['bad?missing,field,1,|!', 'bad?x,,1,1,|!', 'bad?x,y,-1,1,|!', 'bad?x,y,1,2,!', 'bad?x,y,9007199254740991,1,|!', 'other?!OTHER?!'])
+  test('direct installation rejects malformed unrelated data '+extra,()=>{
+    const f=fixture();fs.writeFileSync(f.p.mapper,mapper.encode(Buffer.concat([mapper.decode(f.bytes),Buffer.from(extra,'latin1')])));
+    const before=snapshot(f);let guards=0;
+    assert.throws(()=>profiles.apply(f.local,f.game,()=>{guards++;}),/mapper|composite/i);
+    assert.equal(guards,0);assert.deepEqual(snapshot(f),before);
+  });
+test('fast scan rejects a duplicate owned target in an unrelated group',()=>{
+  const f=fixture(),spec=engines.get('voice-10').spec,row=spec.routes[0].original;
+  const extra='other?'+row.target+',alias,0,1,|!';
+  const bytes=mapper.encode(Buffer.concat([mapper.decode(f.bytes),Buffer.from(extra,'latin1')]));
+  assert.throws(()=>mapper.replaceIntoUnusedGroup(bytes,spec.routes.map(r=>r.original),spec.routes.map(r=>r.replacement),spec.container),/differs/);
+});
 test('seven choices, legacy Japanese pack unavailable, Voice10 default',()=>{assert.deepEqual(profiles.catalog.map(s=>s.profile),['voice-05','voice-06','voice-10','voice-16','voice-18','voice-19','voice-22']);assert.equal(profiles.selection(temp),'voice-10');for(const engine of engines.values())assert.equal(engine.readSource(root).length,engine.spec.sourceBytes);});
 test('legacy -> Voice10 -> every custom voice -> native Original -> Voice10',()=>{
   const f=fixture();legacy.apply(f.local,f.game,()=>{});const backup=fs.readFileSync(f.p.backup);
