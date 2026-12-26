@@ -132,6 +132,28 @@ test('selection during play writes preference only; migration guard preserves cu
   const f=fixture();profiles.apply(f.local,f.game,()=>{});const before=snapshot(f);profiles.select(f.local,'voice-16');assert.deepEqual(snapshot(f),before);
   assert.throws(()=>profiles.apply(f.local,f.game,()=>{throw Error('playing');}),/playing/);assert.deepEqual(snapshot(f),before);active(f,'voice-10');
 });
+for(const restored of [false,true])test('direct setup rejects an occupied group without writes, restored='+restored,()=>{
+  const f=fixture();
+  if(restored){profiles.apply(f.local,f.game,()=>{});profiles.restore(f.local,f.game,()=>{});}
+  fs.writeFileSync(f.p.mapper,mapper.encode(Buffer.concat([mapper.decode(f.bytes),Buffer.from('cem_elinvoice10?!','latin1')])));
+  const before=snapshot(f);assert.throws(()=>profiles.apply(f.local,f.game,()=>assert.fail('unexpected write guard')),/still referenced/);assert.deepEqual(snapshot(f),before);
+});
+test('direct setup revalidates source after restore and preserves all files on failure',()=>{
+  const f=fixture();profiles.apply(f.local,f.game,()=>{});profiles.restore(f.local,f.game,()=>{});
+  fs.appendFileSync(path.join(f.local,engines.get('voice-10').spec.source),'tamper');
+  const before=snapshot(f);assert.throws(()=>profiles.apply(f.local,f.game,()=>assert.fail('unexpected write guard')),/integrity/);assert.deepEqual(snapshot(f),before);
+});
+test('a partial update with the older mapper preserves validation and recovery',()=>{
+  const f=fixture(),newReplace=mapper.replaceIntoUnusedGroup;
+  try{
+    delete mapper.replaceIntoUnusedGroup;
+    profiles.apply(f.local,f.game,()=>{});active(f,'voice-10');
+    profiles.select(f.local,'voice-16');profiles.apply(f.local,f.game,()=>{});active(f,'voice-16');
+    profiles.restore(f.local,f.game,()=>{});assert(fs.readFileSync(f.p.mapper).equals(f.bytes));
+    fs.writeFileSync(f.p.mapper,mapper.encode(Buffer.concat([mapper.decode(f.bytes),Buffer.from('cem_elinvoice16?!','latin1')])));
+    const before=snapshot(f);assert.throws(()=>profiles.apply(f.local,f.game,()=>{}),/still referenced/);assert.deepEqual(snapshot(f),before);
+  }finally{mapper.replaceIntoUnusedGroup=newReplace;}
+});
 test('already installed recognition needs no guard or resource writes',()=>{const f=fixture();profiles.apply(f.local,f.game,()=>{});const before=snapshot(f);assert.equal(profiles.apply(f.local,f.game,()=>{throw Error('guard should not run');}).changed,false);assert.deepEqual(snapshot(f),before);});
 for(const kind of ['file','case-alias-group'])test('destination '+kind+' collision rejected before removing active voice',()=>{
   const f=fixture();profiles.apply(f.local,f.game,()=>{});profiles.select(f.local,'voice-16');const p=engines.get('voice-16').paths(f.local,f.game);

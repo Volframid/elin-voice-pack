@@ -1,7 +1,7 @@
 {
   "name": "elin-voice-pack",
   "author": "CEM",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Selectable Elin voices with a modern preview library and verified next-launch installation.",
   "keywords": [
     "network"
