@@ -88,6 +88,130 @@ for(const patch of [false,true])test('missing Voice 10 after another Toolbox res
   engine.restore(f.local,f.game,guard);
   assert(fs.readFileSync(p.mapper).equals(baseline));assert(!fs.existsSync(p.asset));
 });
+function sharedReset(id='10',patch=true){
+  const f=fixture(),voice=require('../lib/profiles/voice-'+id+'.json'),engine=load().forSpec(voice);
+  const p=engine.paths(f.local,f.game),target=path.join(f.local,voice.source);
+  fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.join(root,voice.source),target);
+  engine.apply(f.local,f.game,()=>{});engine.restore(f.local,f.game,()=>{});
+  const owner=path.join(f.local,'other'),alt=path.join(owner,voice.source);
+  fs.mkdirSync(path.dirname(alt),{recursive:true});fs.copyFileSync(target,alt);
+  engine.apply(owner,f.game,()=>{});
+  const current=patch?currentBaseline(f):f.bytes;
+  fs.writeFileSync(p.mapper,current);
+  return {...f,voice,engine,owner,p,current};
+}
+for(const id of ['06','10','16','18','19','22'])for(const patch of [false,true]){
+  test('shared reset recovers Voice '+id+(patch?' with newer unrelated routes':' on same generation'),()=>{
+    const f=sharedReset(id,patch),guard=()=>{},before=snapshot(f);
+    assert(f.engine.plan(f.local,f.game).recovery);
+    assert.throws(()=>load({},()=>{throw Error('game open');}).forSpec(f.voice).apply(f.local,f.game,guard),/game open/);
+    assert.deepEqual(snapshot(f),before);
+    const originalAudio=fs.statSync(f.p.asset,{bigint:true});
+    assert(f.engine.apply(f.local,f.game,guard).changed);
+    assert.equal(fs.statSync(f.p.asset,{bigint:true}).mtimeNs,originalAudio.mtimeNs);
+    assert.equal(fs.statSync(f.p.asset,{bigint:true}).ino,originalAudio.ino);
+    assert(!f.engine.apply(f.local,f.game,()=>assert.fail('duplicate write')).changed);
+    assert(fs.readFileSync(f.p.backup).equals(f.current));
+    assert(fs.readFileSync(f.p.backup+'.'+hash(f.bytes)).equals(f.bytes));
+    const live=mapper.parse(fs.readFileSync(f.p.mapper));
+    for(const r of f.voice.routes)assert(mapper.equalRow(live.rows.get(r.original.target),r.replacement));
+    if(patch){
+      const saved=snapshot(f);
+      assert.equal(f.engine.apply(f.owner,f.game,()=>assert.fail('stale owner writes')).status,'shared');
+      assert.deepEqual(snapshot(f),saved);
+    }
+    f.engine.restore(f.local,f.game,guard);
+    assert(fs.readFileSync(f.p.mapper).equals(f.current));assert(!fs.existsSync(f.p.asset));
+    f.engine.apply(f.local,f.game,guard);fs.writeFileSync(f.p.mapper,f.bytes);
+    assert(f.engine.apply(f.local,f.game,guard).changed);
+    f.engine.restore(f.local,f.game,guard);assert(fs.readFileSync(f.p.mapper).equals(f.bytes));
+  });
+}
+for(const point of ['pending','backup','asset','final']){
+  test('shared reset resumes after '+point+' commit',()=>{
+    const f=sharedReset();
+    const op=load({
+      renameSync(from,to){
+        fs.renameSync(from,to);
+        const state=to===f.p.state?JSON.parse(fs.readFileSync(to)).status:null;
+        if((point==='pending'&&state==='recovering')||(point==='final'&&state==='restored')||(point==='backup'&&to===f.p.backup))throw Error('simulated exit');
+      },
+      unlinkSync(file){fs.unlinkSync(file);if(point==='asset'&&file===f.p.asset)throw Error('simulated exit');}
+    }).forSpec(f.voice);
+    // Simulate a user choosing Original after an interrupted recovery as well
+    // as an automatic relink. Only the restore path removes a verified GPK.
+    if(point==='asset'||point==='final'){
+      const pause=load({renameSync(from,to){fs.renameSync(from,to);if(to===f.p.state)throw Error('pause');}}).forSpec(f.voice);
+      assert.throws(()=>pause.apply(f.local,f.game,()=>{}),/pause/);
+      assert.throws(()=>op.restore(f.local,f.game,()=>{}),/simulated exit/);
+    }else assert.throws(()=>op.apply(f.local,f.game,()=>{}),/simulated exit/);
+    assert(fs.readFileSync(f.p.mapper).equals(f.current));
+    f.engine.apply(f.local,f.game,()=>{});assert(f.engine.plan(f.local,f.game).alreadyInstalled);
+    f.engine.restore(f.local,f.game,()=>{});assert(fs.readFileSync(f.p.mapper).equals(f.current));
+  });
+}
+test('shared recovery never trusts a changed archived restored ledger',()=>{
+  const f=sharedReset(),op=load({renameSync(from,to){fs.renameSync(from,to);if(to===f.p.state)throw Error('interrupt');}}).forSpec(f.voice);
+  assert.throws(()=>op.apply(f.local,f.game,()=>{}),/interrupt/);
+  const pending=JSON.parse(fs.readFileSync(f.p.state));
+  assert.equal(pending.recovery.fromRestored,true);
+  fs.appendFileSync(f.p.state+'.'+pending.recovery.stateHash,' ');
+  const before=snapshot(f);assert.throws(()=>f.engine.apply(f.local,f.game,()=>{}),/Archived/);
+  assert.deepEqual(snapshot(f),before);
+});
+for(const point of ['prepared','mapper','installed']){
+  test('guarded relink can restart after '+point+' commit',()=>{
+    const f=sharedReset(),op=load({renameSync(from,to){
+      fs.renameSync(from,to);
+      if((point==='mapper'&&to===f.p.mapper)||(to===f.p.state&&JSON.parse(fs.readFileSync(to)).status===point))
+        throw Error('interrupted');
+    }}).forSpec(f.voice);
+    assert.throws(()=>op.repairPatch(f.local,f.game,()=>{}),/interrupted/);
+    assert(fs.readFileSync(f.p.asset).equals(f.engine.readSource(f.local)));
+    assert(fs.readFileSync(f.p.backup).equals(f.current));
+    f.engine.apply(f.local,f.game,()=>{});assert(f.engine.plan(f.local,f.game).alreadyInstalled);
+    f.engine.restore(f.local,f.game,()=>{});assert(fs.readFileSync(f.p.mapper).equals(f.current));
+  });
+}
+for(const kind of ['mapper','ledger','backup','asset','legacy','game']){
+  test('pre-game relink aborts when '+kind+' changes during a patch',()=>{
+    const f=sharedReset(),foreign=Buffer.from('authoritative update'),patched=f.engine.plan(f.local,f.game).patched;
+    const file={mapper:f.p.mapper,ledger:f.p.state,backup:f.p.backup,asset:f.p.asset,legacy:f.install.paths(f.local,f.game).asset}[kind];
+    const op=load({writeFileSync(fd,bytes,...args){
+      fs.writeFileSync(fd,bytes,...args);
+      if(Buffer.isBuffer(bytes) && bytes.equals(patched) && !file)throw Error('game started');
+      if(file && Buffer.isBuffer(bytes) && bytes.equals(patched))fs.writeFileSync(file,foreign);
+    }}).forSpec(f.voice);
+    assert.throws(()=>op.repairPatch(f.local,f.game,()=>{}));
+    if(file)assert(fs.readFileSync(file).equals(foreign));
+    if(kind!=='mapper')assert(fs.readFileSync(f.p.mapper).equals(f.current));
+  });
+}
+test('patch check handles a verified same-generation reset but skips another Toolbox restoration',()=>{
+  const f=sharedReset('10',false);
+  assert(f.engine.repairPatch(f.local,f.game,()=>{}).changed);
+  assert.equal(f.engine.plan(f.local,f.game).alreadyInstalled,true);
+  f.engine.restore(f.local,f.game,()=>{});
+  const before=snapshot(f);
+  assert.equal(f.engine.repairPatch(f.local,f.game,()=>assert.fail('intentional uninstall')),null);
+  assert.deepEqual(snapshot(f),before);
+  const newer=sharedReset();fs.unlinkSync(newer.p.asset);
+  const detached=snapshot(newer);
+  assert.throws(()=>newer.engine.apply(newer.local,newer.game,()=>{throw Error('closed guard');}),/closed guard/);
+  assert.deepEqual(snapshot(newer),detached);
+});
+test('a second launcher update after an interrupted relink becomes the new verified baseline',()=>{
+  const f=sharedReset(),op=load({renameSync(from,to){
+    fs.renameSync(from,to);
+    if(to===f.p.state && JSON.parse(fs.readFileSync(to)).status==='prepared')throw Error('exit');
+  }}).forSpec(f.voice);
+  assert.throws(()=>op.repairPatch(f.local,f.game,()=>{}),/exit/);
+  appendGroup(f.p.mapper,'more_ui','More.UI,More,555,77,|');
+  const updated=fs.readFileSync(f.p.mapper);
+  assert(f.engine.apply(f.local,f.game,()=>{}).changed);
+  assert(fs.readFileSync(f.p.backup).equals(updated));
+  f.engine.restore(f.local,f.game,()=>{});assert(fs.readFileSync(f.p.mapper).equals(updated));
+});
 test('a returning container is never removed during absent recovery',()=>{
   const f=stale(),asset=fs.readFileSync(f.p.asset);fs.unlinkSync(f.p.asset);
   const before=snapshot(f);

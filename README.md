@@ -37,7 +37,11 @@ Toolbox restores the managed routes when it unloads the module with TERA closed.
 
 ### Switching Toolbox folders or updating TERA
 
-Close TERA and stop the previous Toolbox before starting another copy. After a launcher patch, finish updating and start Toolbox before opening TERA. Each copy keeps its own voice preference. If another copy or the launcher has restored the original routes and removed the pack, setup checks the source, backup and all 44 routes before applying the selected voice. Changes outside those routes are preserved. If a check fails, keep your recovery files and inspect the warning before retrying.
+Let the launcher finish updating, then start Toolbox before pressing **Play**. On startup the module checks the selected pack, its backup and all 44 voice routes. When a patch restores the original routes and leaves the verified sound file in place, the module reconnects it without copying the audio again. It preserves unrelated patch changes and uses the updated mapper as the new restore point.
+
+If Toolbox was already running, it checks once after five seconds without further writes in the game package folder following a mapper change. This check stops at the first client connection. If you press Play before the check finishes, close TERA and restart Toolbox after the update. Check `/8 voice status` before switching packs. An unknown sound file, a partial route change or a conflicting mapping stops automatic repair. Keep the `data` folder and check the warning.
+
+Close TERA and stop the previous Toolbox before switching folders. Each copy keeps its own voice preference. When another copy has installed a verified matching voice, the module can use it read-only. To switch or remove a shared pack, first restore it from the copy that installed it with TERA closed.
 
 Keep the private `data` folder until restoration completes. It contains local preferences, client paths, diagnostics and recovery files. Conflicting mappings and altered packages stop setup to protect the installation.
 

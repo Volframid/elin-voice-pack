@@ -22,9 +22,9 @@ function fixture(){
 function state(f){return JSON.parse(fs.readFileSync(f.p.state));}
 function active(f,id){assert.equal(profiles.status(f.local,f.game).active,id);assert(profiles.inspect(f.local,f.game).alreadyInstalled);}
 function snapshot(f){return [f.p.mapper,f.p.state,f.p.backup,...Array.from(engines.values(),engine=>engine.paths(f.local,f.game).asset),f.p.asset].map(file=>fs.existsSync(file)?hash(fs.readFileSync(file)):null);}
-function loadGlobal(f,guard=()=>{}){
+function loadGlobal(f,guard=()=>{},watchPatch){
   const file=path.join(root,'lib/global.js'),native=Module.createRequire(file),module={exports:{}};
-  const auto={read:()=>[f.game],remember(){},resolveGame:()=>f.game};
+  const auto={read:()=>[f.game],remember(){},resolveGame:()=>f.game,watchPatch};
   vm.runInThisContext(Module.wrap(fs.readFileSync(file,'utf8')),{filename:file})(module.exports,name=>name==='./auto'?auto:name==='./process-guard'?guard:native(name),module,path.join(f.local,'lib/global.js'),path.join(f.local,'lib'));
   return new module.exports({log(){},warn(){}});
 }
@@ -153,6 +153,182 @@ test('interrupted retired JP18 deletion resumes installation on retry',()=>{
   fs.unlinkSync=file=>{unlink(file);if(file===f.p.asset)throw Error('interrupted after deletion');};
   try{assert.throws(()=>profiles.apply(f.local,f.game,()=>{}),/interrupted after deletion/);}finally{fs.unlinkSync=unlink;}
   assert(!fs.existsSync(f.p.asset));profiles.apply(f.local,f.game,()=>{});active(f,'voice-10');profiles.restore(f.local,f.game,()=>{});assert(fs.readFileSync(f.p.mapper).equals(f.bytes));
+});
+
+function sharedFixture(id='voice-10'){
+  const f=fixture(),owner=fixture().local;
+  profiles.select(f.local,id);profiles.select(owner,id);
+  profiles.apply(f.local,f.game,()=>{});
+  profiles.restore(f.local,f.game,()=>{});
+  profiles.apply(owner,f.game,()=>{});
+  return {...f,owner,asset:engines.get(id).paths(f.local,f.game).asset};
+}
+for(const id of engines.keys())test('same verified '+id+' from another Toolbox is read-only',()=>{
+  const f=sharedFixture(id),before=snapshot(f);
+  const denied=()=>assert.fail('recognition must not start a write');
+  const view=profiles.inspect(f.local,f.game);
+  assert.equal(view.installationState,'shared');assert.equal(view.active,id);
+  assert(view.alreadyInstalled);assert.equal(view.pending,false);
+  const result=profiles.apply(f.local,f.game,denied);
+  assert.equal(result.changed,false);assert.equal(result.status,'shared');
+  const global=loadGlobal(f,denied);assert(global.installed);
+  assert(global.inspectClient({arch:'x64',protocolVersion:376012}).installed);
+  global.destructor();
+  assert.deepEqual(snapshot(f),before);assert.equal(state(f).status,'restored');
+  profiles.restore(f.owner,f.game,()=>{});
+  assert(fs.readFileSync(f.p.mapper).equals(f.bytes));
+  assert.equal(profiles.inspect(f.local,f.game).alreadyInstalled,false);
+  assert(profiles.apply(f.local,f.game,()=>{}).changed);active(f,id);
+});
+for(const kind of ['audio','source','backup','route','ledger','foreign game','selection','untracked','hardlink','legacy collision']){
+  test('shared voice refuses '+kind+' without writes',()=>{
+    const f=sharedFixture(),s=state(f);
+    if(kind==='audio')fs.appendFileSync(f.asset,'bad');
+    if(kind==='source')fs.appendFileSync(path.join(f.local,engines.get('voice-10').spec.source),'bad');
+    if(kind==='backup')fs.appendFileSync(f.p.backup,'bad');
+    if(kind==='route'){
+      const r=engines.get('voice-10').spec.routes[0];
+      const changed=mapper.replace(fs.readFileSync(f.p.mapper),[r.replacement],[r.original]);
+      fs.writeFileSync(f.p.mapper,changed);
+      fs.writeFileSync(f.p.state,JSON.stringify({...s,patchedHash:hash(changed)}));
+    }
+    if(kind==='ledger')fs.writeFileSync(f.p.state,JSON.stringify({...s,patchedHash:s.originalHash}));
+    if(kind==='foreign game')fs.writeFileSync(f.p.state,JSON.stringify({...s,game:f.owner}));
+    if(kind==='selection')profiles.select(f.local,'voice-16');
+    if(kind==='untracked')fs.unlinkSync(f.p.state);
+    if(kind==='hardlink')fs.linkSync(f.asset,f.asset+'.link');
+    if(kind==='legacy collision')fs.writeFileSync(f.p.asset,'occupied');
+    const before=snapshot(f);let guards=0;
+    assert.throws(()=>profiles.inspect(f.local,f.game));
+    assert.throws(()=>profiles.apply(f.local,f.game,()=>{guards++;throw Error('write attempted');}));
+    assert.equal(guards,0);assert.deepEqual(snapshot(f),before);
+  });
+}
+function patchBaseline(f){
+  return mapper.encode(Buffer.concat([mapper.decode(f.bytes),Buffer.from('patch?Patch.Entry,Patch,70,88,|!','latin1')]));
+}
+for(const id of engines.keys()){
+  test('a launcher reset of a shared '+id+' is pending, not active, until safe recovery',()=>{
+    const f=sharedFixture(id),global=loadGlobal(f,()=>assert.fail('shared setup writes'));
+    assert(global.installed);fs.writeFileSync(f.p.mapper,patchBaseline(f));
+    const before=snapshot(f),view=profiles.inspect(f.local,f.game);
+    assert.equal(view.installationState,'recovering');assert.equal(view.pending,true);
+    assert.equal(view.active,null);assert.equal(view.alreadyInstalled,false);
+    assert.equal(global.inspectClient({arch:'x64',protocolVersion:376012}).installed,false);
+    assert.equal(global.installed,false);assert.equal(global.activeVoice,null);
+    const diagnostic=JSON.parse(fs.readFileSync(path.join(f.local,'data/diagnostics.json')));
+    assert.equal(diagnostic.pending,true);assert.equal(diagnostic.routes,0);
+    assert.throws(()=>profiles.apply(f.local,f.game,()=>{throw Error('busy');}),/busy/);
+    global.destructor();assert.deepEqual(snapshot(f),before);
+  });
+  test('same '+id+' already installed on the next patch stays read-only',()=>{
+    const f=sharedFixture(id);
+    profiles.restore(f.owner,f.game,()=>{});
+    const baseline=patchBaseline(f);fs.writeFileSync(f.p.mapper,baseline);
+    profiles.apply(f.owner,f.game,()=>{});
+    const before=snapshot(f),denied=()=>assert.fail('shared setup writes');
+    assert.equal(profiles.inspect(f.local,f.game).installationState,'shared');
+    assert.equal(profiles.apply(f.local,f.game,denied).status,'shared');
+    const global=loadGlobal(f,denied);assert(global.installed);global.destructor();
+    assert.deepEqual(snapshot(f),before);profiles.restore(f.owner,f.game,()=>{});
+    assert(fs.readFileSync(f.p.mapper).equals(baseline));
+  });
+}
+for(const kind of ['partial','foreign','duplicate','extra group','legacy','altered backup','wrong patch hash','changed audio','linked mapper','linked ledger']){
+  test('shared launcher reset refuses '+kind+' before guard or mutation',()=>{
+    const f=sharedFixture(),baseline=patchBaseline(f),r=engines.get('voice-10').spec.routes[0];
+    fs.writeFileSync(f.p.mapper,baseline);
+    if(kind==='partial')fs.writeFileSync(f.p.mapper,mapper.replace(baseline,[r.original],[r.replacement]));
+    if(kind==='foreign')fs.writeFileSync(f.p.mapper,mapper.replace(baseline,[r.original],[{...r.original,offset:r.original.offset+1}]));
+    const extra=kind==='duplicate'?'dup?'+r.original.target+',Copy,1,2,|!':kind==='extra group'?'cem_elinvoice10?!':'';
+    if(extra)fs.writeFileSync(f.p.mapper,mapper.encode(Buffer.concat([mapper.decode(baseline),Buffer.from(extra)])));
+    if(kind==='legacy')fs.writeFileSync(f.p.asset,'conflict');
+    if(kind==='altered backup')fs.appendFileSync(f.p.backup,'bad');
+    if(kind==='wrong patch hash')fs.writeFileSync(f.p.state,JSON.stringify({...state(f),patchedHash:hash(baseline)}));
+    if(kind==='changed audio')fs.appendFileSync(f.asset,'bad');
+    if(kind==='linked mapper')fs.linkSync(f.p.mapper,f.p.mapper+'.link');
+    if(kind==='linked ledger')fs.linkSync(f.p.state,f.p.state+'.link');
+    const before=snapshot(f);let guards=0;
+    assert.throws(()=>profiles.inspect(f.local,f.game));
+    assert.throws(()=>profiles.apply(f.local,f.game,()=>{guards++;throw Error('attempted mutation');}));
+    assert.equal(guards,0);assert.deepEqual(snapshot(f),before);
+  });
+}
+test('a newer shared generation with foreign entries in its voice group is not adopted',()=>{
+  const f=sharedFixture(),name=engines.get('voice-10').spec.container;
+  const text=mapper.decode(fs.readFileSync(f.p.mapper)).toString('latin1').replace(name+'?',name+'?Other.Sound,Other,123,4,|');
+  fs.writeFileSync(f.p.mapper,mapper.encode(Buffer.from(text,'latin1')));
+  const before=snapshot(f);
+  assert.throws(()=>profiles.inspect(f.local,f.game));assert.throws(()=>profiles.apply(f.local,f.game,()=>assert.fail('write')));
+  assert.deepEqual(snapshot(f),before);
+});
+test('a stale owner cannot remove the voice installed by a newer Toolbox generation',()=>{
+  const f=fixture(),global=loadGlobal(f),owner=fixture().local;
+  assert(global.installed);
+  const saved=fs.readFileSync(f.p.state),baseline=patchBaseline(f);
+  // Emulate a newer Toolbox taking over using its own verified backup.
+  fs.writeFileSync(f.p.mapper,baseline);
+  const file=engines.get('voice-10').paths(f.local,f.game).asset;
+  fs.unlinkSync(file);profiles.apply(owner,f.game,()=>{});
+  const live=snapshot(f);
+  assert.equal(profiles.inspect(f.local,f.game).installationState,'shared');
+  assert(global.inspectClient({arch:'x64',protocolVersion:376012}).installed);
+  profiles.select(f.local,'voice-05');
+  const view=profiles.inspect(f.local,f.game);
+  assert.equal(view.active,'voice-10');assert(view.pending);
+  assert.throws(()=>profiles.apply(f.local,f.game,()=>{}),/shared/);
+  assert.throws(()=>profiles.restore(f.local,f.game,()=>{}),/shared/);
+  global.destructor();assert.deepEqual(snapshot(f),live);assert(fs.readFileSync(f.p.state).equals(saved));
+  profiles.restore(owner,f.game,()=>{});assert(fs.readFileSync(f.p.mapper).equals(baseline));
+});
+test('pre-game patch check leaves pending voice choices and uninstalled packs alone',()=>{
+  const f=sharedFixture('voice-10');fs.writeFileSync(f.p.mapper,patchBaseline(f));
+  const before=snapshot(f),denied=()=>assert.fail('unexpected application');
+  profiles.select(f.local,'voice-16');
+  assert.equal(profiles.repairPatch(f.local,f.game,'voice-10',denied),null);
+  profiles.select(f.local,'voice-05');
+  assert.equal(profiles.repairPatch(f.local,f.game,'voice-05',denied),null);
+  assert.deepEqual(snapshot(f),before);
+  profiles.select(f.local,'voice-10');fs.unlinkSync(f.asset);
+  const reset=snapshot(f);assert.equal(profiles.repairPatch(f.local,f.game,'voice-10',denied),null);
+  assert.deepEqual(snapshot(f),reset);
+});
+function patchWatchFixture(){
+  const file=path.join(root,'lib/auto.js'),module={exports:{}},native=Module.createRequire(file);
+  const watcher=new (require('events').EventEmitter)(),scheduled=new Set();
+  let closed=0,checks=0,warnings=0;
+  watcher.close=()=>closed++;
+  const mock={watch(dir,options,change){
+    assert.equal(options.persistent,false);
+    assert.equal(dir,path.join(temp,'S1Game','CookedPC'));
+    watcher.on('change',change);return watcher;
+  }};
+  const context={Buffer,process,setTimeout(fn,ms){assert(ms>0);const task={fn,unref(){}};scheduled.add(task);return task;},clearTimeout(task){scheduled.delete(task);}};
+  vm.runInNewContext(Module.wrap(fs.readFileSync(file,'utf8')),context,{filename:file})(module.exports,id=>id==='fs'?mock:native(id),module,file,path.dirname(file));
+  const stop=module.exports.watchPatch(temp,()=>checks++,()=>warnings++);
+  return {watcher,stop,scheduled,counts:()=>[checks,warnings,closed],change:name=>watcher.emit('change','rename',name)};
+}
+test('patch watcher waits for the final write and detaches before its own patch',()=>{
+  const x=patchWatchFixture();
+  x.change('Other.gpk');assert.equal(x.scheduled.size,0);
+  x.change('COMPOSITEPACKAGEMAPPER.DAT');const [first]=x.scheduled;
+  x.change('Other.gpk');assert(!x.scheduled.has(first));
+  x.change('CompositePackageMapper.dat');assert.equal(x.scheduled.size,1);
+  Array.from(x.scheduled)[0].fn();x.change('CompositePackageMapper.dat');x.stop();
+  assert.equal(x.scheduled.size,0);assert.deepEqual(x.counts(),[1,0,1]);
+});
+for(const signal of ['stop','error'])test('patch watcher cancels pending work on '+signal,()=>{
+  const x=patchWatchFixture();x.change('CompositePackageMapper.dat');
+  const [queued]=x.scheduled;
+  if(signal==='error')x.watcher.emit('error',Error('watch unavailable'));else x.stop();
+  queued.fn();x.stop();assert.equal(x.scheduled.size,0);assert.deepEqual(x.counts(),[0,signal==='error'?1:0,1]);
+});
+for(const end of ['client','unload'])test('global pre-game watcher cancels on '+end,()=>{
+  const f=fixture();let stops=0;
+  const global=loadGlobal(f,()=>{},()=>()=>stops++);
+  assert.equal(stops,0);
+  if(end==='client'){global.inspectClient({arch:'x64',protocolVersion:376012});assert.equal(stops,1);}
+  global.destructor();assert.equal(stops,1);
 });
 test('selection during play writes preference only; migration guard preserves current files',()=>{
   const f=fixture();profiles.apply(f.local,f.game,()=>{});const before=snapshot(f);profiles.select(f.local,'voice-16');assert.deepEqual(snapshot(f),before);
